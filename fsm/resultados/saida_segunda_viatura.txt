@@ -1,0 +1,3 @@
+ciclo fixo sem preempção: pior espera 42 s
+retomada pela fase seguinte: pior espera 72 s
+retomada pela fase primeira: pior espera 108 s

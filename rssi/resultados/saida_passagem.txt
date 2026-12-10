@@ -1,0 +1,25 @@
+queda=6 dB  vantagem=6 dB  pacotes=3  ->  resultados/passagem.csv
+
+Trajetória reto (saída pelo Norte)
+K (dB) | prematuro | só pelo temporizador | atraso após cruzar: mediana / p90 | distância no prematuro
+   10  |    0.1%   |    0.0%             | 2.7 / 3.5 s | 4 m
+    6  |    0.1%   |    0.0%             | 2.9 / 3.8 s | 4 m
+    3  |    0.7%   |    0.0%             | 3.1 / 4.3 s | 227 m
+    0  |    8.1%   |    0.0%             | 3.4 / 5.2 s | 200 m
+   -3  |   31.9%   |    0.0%             | 3.7 / 6.0 s | 215 m
+
+Trajetória esquerda (saída pelo Oeste)
+K (dB) | prematuro | só pelo temporizador | atraso após cruzar: mediana / p90 | distância no prematuro
+   10  |    0.1%   |    0.0%             | 2.6 / 3.2 s | 4 m
+    6  |    0.0%   |    0.0%             | 2.7 / 3.6 s | 189 m
+    3  |    0.5%   |    0.0%             | 2.9 / 4.1 s | 187 m
+    0  |    7.3%   |    0.0%             | 3.2 / 5.0 s | 197 m
+   -3  |   32.8%   |    0.0%             | 3.5 / 5.9 s | 220 m
+
+Trajetória direita (saída pelo Leste)
+K (dB) | prematuro | só pelo temporizador | atraso após cruzar: mediana / p90 | distância no prematuro
+   10  |    0.1%   |    0.0%             | 2.6 / 3.2 s | 4 m
+    6  |    0.1%   |    0.0%             | 2.7 / 3.7 s | 4 m
+    3  |    0.5%   |    0.0%             | 2.9 / 4.1 s | 229 m
+    0  |    7.2%   |    0.0%             | 3.2 / 4.9 s | 205 m
+   -3  |   32.5%   |    0.0%             | 3.5 / 6.0 s | 217 m

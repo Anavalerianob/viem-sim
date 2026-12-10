@@ -1,0 +1,11 @@
+variante=diagrama-imediato falhas=True retomada=seguinte
+estados alcançáveis: 162738  transições: 403380
+P1 entreverde: VIOLADA. evento fila_nao_vazia leva ('EV_POS', 0, 0, 0, -1, (1,), False, False) -> ('PREEMP', 0, 1, 0, -1, (), False, False), monitor (0, 4, 0)
+    pedido_0 ('PREEMP', 0, 0, 0) ('G', 'R')
+    passagem ('EV_POS', 0, 0, 0) ('Y', 'R')
+    pedido_1 ('EV_POS', 0, 0, 0) ('Y', 'R')
+P2.1 preempção limitada: VIOLADA. preempção sem fim possível a partir de ('PREEMP', 0, 0, 0, -1, (), False, False)
+P2.2 retorno sem novos pedidos: OK (pior caso 504 s até OCIOSO com fila vazia)
+P2.3 intervalo mínimo de 72 s: OK
+P3 exclusão mútua: OK
+P4 autenticação: OK

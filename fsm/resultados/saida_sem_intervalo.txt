@@ -1,0 +1,8 @@
+variante=texto falhas=True retomada=seguinte
+estados alcançáveis: 9378  transições: 24924
+P1 entreverde: OK (14120 estados do produto com o monitor)
+P2.1 preempção limitada: OK (no máximo 78 s fora de OCIOSO)
+P2.2 retorno sem novos pedidos: OK (pior caso 288 s até OCIOSO com fila vazia)
+P2.3 intervalo mínimo de 72 s: VIOLADA. pedido_0 após 0 s de ciclo normal
+P3 exclusão mútua: OK
+P4 autenticação: OK

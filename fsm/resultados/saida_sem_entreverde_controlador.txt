@@ -1,0 +1,16 @@
+variante=texto falhas=True retomada=seguinte
+estados alcançáveis: 162720  transições: 403176
+P1 entreverde: VIOLADA. evento rele_abre leva ('PREEMP', 0, 1, 0, -1, (), True, False) -> ('OCIOSO', 0, -1, 0, -1, (), False, False), monitor (1, 0, 0)
+    pedido_1 ('EV_PRE', 0, 0, 0) ('Y', 'R')
+    tick ('EV_PRE', 0, 0, 1) ('Y', 'R')
+    tick ('EV_PRE', 0, 0, 2) ('Y', 'R')
+    tick ('EV_PRE', 0, 0, 3) ('Y', 'R')
+    tick ('EV_PRE', 0, 0, 4) ('R', 'R')
+    tick ('EV_PRE', 0, 0, 5) ('R', 'R')
+    fim_entreverde ('PREEMP', 0, 1, 0) ('R', 'G')
+    trava ('PREEMP', 0, 1, 0) ('R', 'G')
+P2.1 preempção limitada: OK (no máximo 72 s fora de OCIOSO)
+P2.2 retorno sem novos pedidos: OK (pior caso 504 s até OCIOSO com fila vazia)
+P2.3 intervalo mínimo de 72 s: OK
+P3 exclusão mútua: OK
+P4 autenticação: OK
