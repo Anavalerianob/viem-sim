@@ -16,11 +16,13 @@ ficam num poste, o que evita distâncias quase nulas quando a viatura passa sob 
 Resultados por trajetória e fator K: fração de encerramentos prematuros (antes de a viatura cruzar o
 centro), atraso do encerramento depois do cruzamento e fração encerrada só pelo temporizador.
 
-A monografia reporta duas quedas na tabela de encerramento prematuro: 6 dB, adotada na instância,
-e 3 dB, considerada inicialmente. Cada coluna vem de uma execução, selecionada por --queda.
+A regra tem duas condições: a condição 1 é a queda do RSSI da antena de entrada abaixo do seu
+pico (--queda) e a condição 2 é a vantagem de qualquer outra antena sobre a de entrada (--vantagem).
+A tabela de encerramento prematuro da monografia compara 6 dB e 3 dB na CONDIÇÃO 2, com a
+condição 1 fixa em 6 dB. Cada coluna vem de uma execução.
 
-Uso: python monte_carlo_passagem.py              (queda de 6 dB, gera resultados/passagem.csv)
-     python monte_carlo_passagem.py --queda 3    (gera resultados/passagem_3db.csv)
+Uso: python monte_carlo_passagem.py                 (6 dB nas duas, gera resultados/passagem.csv)
+     python monte_carlo_passagem.py --vantagem 3    (coluna de 3 dB da tabela)
 """
 import argparse
 import csv
@@ -154,14 +156,20 @@ if __name__ == '__main__':
 
     saida = a.saida
     if saida is None:
-        saida = ('resultados/passagem.csv' if QUEDA_DB == 6.0
-                 else f'resultados/passagem_{QUEDA_DB:g}db.csv')
+        # a monografia adota 6 dB nas duas condições; a coluna de comparação da tabela de
+        # passagem varia a CONDIÇÃO 2 (vantagem de outra antena), não a condição 1
+        if QUEDA_DB == 6.0 and VANTAGEM_DB == 6.0:
+            saida = 'resultados/passagem.csv'
+        elif QUEDA_DB == 6.0:
+            saida = f'resultados/passagem_cond2_{VANTAGEM_DB:g}db.csv'
+        else:
+            saida = f'resultados/passagem_cond1_{QUEDA_DB:g}db.csv'
 
     os.makedirs(os.path.dirname(saida) or '.', exist_ok=True)
     print(f'queda={QUEDA_DB:g} dB  vantagem={VANTAGEM_DB:g} dB  pacotes={N_PACOTES}  ->  {saida}')
     with open(saida, 'w', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['trajetoria', 'k_db', 'queda_db', 'prematuro', 'temporizador',
+        w.writerow(['trajetoria', 'k_db', 'queda_db', 'vantagem_db', 'prematuro', 'temporizador',
                     'atraso_mediana_s', 'atraso_p90_s', 'dist_prematuro_mediana_m'])
         for trajeto in TRAJETORIAS:
             print(f'\nTrajetória {trajeto} (saída pelo {TRAJETORIAS[trajeto]})')
@@ -170,7 +178,7 @@ if __name__ == '__main__':
             for k in (10, 6, 3, 0, -3):
                 r = ensaios(trajeto, k)
                 d = r['dist_prematuro_mediana']
-                w.writerow([trajeto, k, f'{QUEDA_DB:g}', f"{r['prematuro']:.4f}",
+                w.writerow([trajeto, k, f'{QUEDA_DB:g}', f'{VANTAGEM_DB:g}', f"{r['prematuro']:.4f}",
                             f"{r['temporizador']:.4f}", f"{r['atraso_mediana']:.1f}",
                             f"{r['atraso_p90']:.1f}", '' if d != d else f'{d:.1f}'])
                 print(f"{k:>5}  | {100*r['prematuro']:6.1f}%   | {100*r['temporizador']:6.1f}%             | "
