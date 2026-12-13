@@ -11,7 +11,7 @@ Dois experimentos do capítulo 5 do meu TCC (preempção semafórica descentrali
 | Tabela de acerto da inferência de direção | `python rssi/monte_carlo_rssi.py` | `rssi/resultados/acerto_por_k.csv` |
 | Acerto por atenuação fora do lóbulo | `python rssi/monte_carlo_rssi.py` | `rssi/resultados/acerto_por_atenuacao.csv` |
 | Tabela de passagem, coluna de 6 dB e distância | `python rssi/monte_carlo_passagem.py` | `rssi/resultados/passagem.csv` |
-| Tabela de passagem, coluna de 3 dB | `python rssi/monte_carlo_passagem.py --queda 3` | `rssi/resultados/passagem_3db.csv` |
+| Tabela de passagem, coluna de 3 dB | `python rssi/monte_carlo_passagem.py --vantagem 3` | `rssi/resultados/passagem_cond2_3db.csv` |
 
 Tudo é semeado com `default_rng(2026)`, então rodar de novo dá exatamente os mesmos números.
 
@@ -56,21 +56,25 @@ Monte Carlo do argmax de RSSI com 4 Yagis no centro do cruzamento. Raio direto m
 python rssi/monte_carlo_rssi.py   # uns 40 s
 ```
 
-O fator K manda em tudo. Com K = 0 dB um pacote acerta 85,5% a 400 m. A média de 3 pacotes sobe para 96,2%. Com K = -3 dB fica entre 67% e 84%, o que não serve. As reflexões em direção uniforme são o caso pessimista. O K real de um cruzamento só se descobre medindo.
+O fator K manda em tudo. Com K = 0 dB um pacote acerta 85,5% a 400 m. A média de 3 pacotes sobe para 96,2%. Com K = -3 dB fica entre 67% e 84%, o que não serve. O K real de um cruzamento só se descobre medindo.
+
+Eu escrevia aqui que as reflexões em direção uniforme eram o caso pessimista. Não são. Concentrando as reflexões no eixo da via, que é o que acontece numa rua, metade delas passa a vir do lado oposto e o acerto a K = 0 dB cai de 96,2% para 94,3% com espalhamento de 30 graus e para 90,8% com 15 graus. O caso uniforme é otimista, não pessimista.
 
 
 Tem também o `monte_carlo_passagem.py`, que simula a viatura atravessando o cruzamento e mede a regra de detecção de passagem (seção 4.4.5): com que frequência a preempção termina cedo demais (antes de a viatura cruzar) ou tarde demais (só pelo temporizador), por fator K.
 
 ```
-python rssi/monte_carlo_passagem.py            # queda de 6 dB, o valor adotado
-python rssi/monte_carlo_passagem.py --queda 3  # a queda considerada no começo
+python rssi/monte_carlo_passagem.py               # 6 dB nas duas condições, o adotado
+python rssi/monte_carlo_passagem.py --vantagem 3  # a coluna de 3 dB da tabela
 ```
 
 A regra usa qualquer outra antena, não só a de saída, porque a viatura pode virar. Simula três trajetórias (reto, esquerda, direita), que dão quase o mesmo resultado, e mede também a distância da viatura ao cruzamento quando o encerramento é prematuro.
 
-A condição 1 exige que a antena de entrada caia uma certa queda abaixo do pico. Com os 6 dB adotados, nunca termina só pelo temporizador, e o encerramento prematuro fica em 0,6% com K = 3 dB, 7,5% com K = 0 dB e 32,4% com K = -3 dB. Com 3 dB sobe para 1,0%, 11,5% e 45,4%, o que é o motivo de ter ficado em 6 dB. Nos prematuros com K = 0, a viatura ainda está a uns 200 m do cruzamento, então o bloqueio de 30 s a faz chegar no vermelho.
+A regra tem duas condições. A condição 1 é a queda do RSSI da antena de entrada abaixo do seu pico (`--queda`). A condição 2 é a vantagem de qualquer outra antena sobre a de entrada (`--vantagem`). A tabela do TCC compara 6 dB e 3 dB na condição 2, com a condição 1 fixa em 6 dB.
 
-A queda era uma constante no topo do arquivo, então a coluna de 3 dB do TCC não dava para reproduzir sem editar o script, e a distância no prematuro era calculada mas não ia para o CSV. As duas coisas estão resolvidas: `--queda` escolhe o valor e o CSV agora traz as colunas `queda_db` e `dist_prematuro_mediana_m`.
+Com os 6 dB adotados, nunca termina só pelo temporizador, e o encerramento prematuro fica em 0,6% com K = 3 dB, 7,5% com K = 0 dB e 32,4% com K = -3 dB. Com 3 dB na condição 2 sobe para 3,0%, 22,0% e 53,6%, que é o motivo de ter ficado em 6 dB. Nos prematuros com K = 0, a viatura ainda está a uns 200 m do cruzamento. Como o encerramento devolve a FSM ao intervalo mínimo, ela só consegue reabrir a preempção depois de 72 s de ciclo normal, e nesse meio tempo chega no vermelho.
+
+As duas condições eram constantes no topo do arquivo, então nenhuma das duas colunas do TCC dava para reproduzir sem editar o script, e a distância no prematuro era calculada mas não ia para o CSV. Pior: numa tentativa anterior de resolver isso eu criei só a flag `--queda` e publiquei um CSV que variava a condição errada. Agora as duas condições têm flag, o nome do arquivo de saída diz qual foi variada, e o CSV traz as colunas `queda_db`, `vantagem_db` e `dist_prematuro_mediana_m`.
 
 ## Ambiente
 
